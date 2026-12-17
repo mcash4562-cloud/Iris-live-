@@ -132,18 +132,37 @@ function cfg(){return{key:LS.g("iris_key")||"",model:LS.g("iris_model")||"gemini
 async function gem(contents,sys){
  const {key,model}=cfg();
  if(!key)throw new Error("NOKEY");
- const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
-  method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
-  body:JSON.stringify({systemInstruction:{parts:[{text:sys||SYS}]},contents,generationConfig:{maxOutputTokens:900,temperature:.6}})});
- const j=await r.json().catch(()=>({}));
- if(!r.ok){const m=(j.error&&j.error.message)||("HTTP "+r.status);const e=new Error(r.status===400&&/API key/i.test(m)||r.status===403?"BADKEY":m);e.raw=m;throw e}
- const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
- const t=p?p.filter(x=>x.text&&!x.thought).map(x=>x.text).join(" ").trim():"";
- if(!t)throw new Error("Keine Antwort erhalten (evtl. blockiert). Versuch es anders formuliert.");
- return t;
+ const list=[model,"gemini-3.8-flash","gemini-3.5-flash-lite"].filter((m,i,a)=>m&&a.indexOf(m)===i);
+ let last=null;
+ for(let i=0;i<list.length;i++){
+  for(let tries=0;tries<2;tries++){
+   let r,j;
+   try{
+    r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(list[i])+":generateContent",{
+     method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+     body:JSON.stringify({systemInstruction:{parts:[{text:sys||SYS}]},contents,generationConfig:{maxOutputTokens:900,temperature:.6}})});
+    j=await r.json().catch(()=>({}));
+   }catch(e){last=e;continue}
+   if(r.ok){
+    const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+    const t=p?p.filter(x=>x.text&&!x.thought).map(x=>x.text).join(" ").trim():"";
+    if(!t)throw new Error("Keine Antwort erhalten (evtl. blockiert). Versuch es anders formuliert.");
+    return t;
+   }
+   const m=(j.error&&j.error.message)||("HTTP "+r.status);
+   if(r.status===403||(r.status===400&&/API key/i.test(m)))throw new Error("BADKEY");
+   last=new Error(m);last.status=r.status;
+   if(r.status===503||r.status===429||r.status===500){await new Promise(z=>setTimeout(z,700));continue}
+   if(r.status===404)break;
+   throw last;
+  }
+ }
+ if(last&&(last.status===503||last.status===429))throw new Error("BUSY");
+ throw last||new Error("Unbekannter Fehler");
 }
 function errMsg(e){
  if(e.message==="NOKEY"){openSet();return"Bitte trage zuerst deinen Gemini-Key ein."}
+ if(e.message==="BUSY")return"Google ist gerade überlastet. Ich habe mehrere Modelle probiert. Versuch es in ein paar Sekunden nochmal.";
  if(e.message==="BADKEY")return"Der API-Key wird abgelehnt. Prüfe ihn in den Einstellungen.";
  if(/Failed to fetch|NetworkError|Load failed/i.test(e.message))return"Keine Verbindung zu Google. Prüfe dein Internet.";
  if(/not found|404/i.test(e.message))return"Modell nicht gefunden. Trage in den Einstellungen z. B. gemini-flash-latest ein.";
