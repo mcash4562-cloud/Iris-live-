@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#000000">
+<title>IRIS – Durch IRIS sehen</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root{--c:#9defff;--g:rgba(6,20,28,.64);--l:rgba(157,239,255,.28)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#000;color:#e8fbff;font-family:Lexend,system-ui,sans-serif;font-weight:300;overflow:hidden;touch-action:manipulation}
+#bg{position:fixed;inset:0;background:radial-gradient(60% 50% at 30% 30%,#12435a,transparent),radial-gradient(50% 50% at 75% 70%,#2a2057,transparent),#02080c;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{filter:hue-rotate(40deg) brightness(1.2)}}
+video{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,transparent 52%,rgba(0,0,0,.78) 100%);box-shadow:inset 0 0 0 2px rgba(157,239,255,.08)}
+#lid{position:fixed;inset:0;pointer-events:none;background:#000;opacity:0;transition:opacity .16s}
+#lid.on{opacity:1}
+#top{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);display:flex;justify-content:space-between;align-items:center;padding:0 16px;z-index:5}
+.pill{background:var(--g);border:1px solid var(--l);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:99px;padding:7px 14px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--c)}
+.ib{background:var(--g);border:1px solid var(--l);color:var(--c);width:38px;height:38px;border-radius:50%;font-size:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#card{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 66px);max-height:48vh;overflow:auto;background:var(--g);border:1px solid var(--l);border-radius:22px;padding:16px 18px;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);z-index:4;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+#card h3{margin:0 0 6px;font-weight:300;font-size:11px;letter-spacing:.2em;color:var(--c);text-transform:uppercase}
+#card p{margin:0;font-size:18px;line-height:1.45;font-weight:200}
+#card .m{margin-top:10px;font-size:12px;opacity:.6}
+.chip{display:inline-block;margin:8px 6px 0 0;padding:6px 12px;border:1px solid var(--l);border-radius:99px;font-size:13px;color:var(--c);background:transparent;font-family:inherit}
+.chip.on{background:rgba(157,239,255,.18)}
+.th{width:54px;height:40px;border-radius:8px;object-fit:cover;vertical-align:middle;margin-right:8px}
+#arrow{width:140px;height:140px;margin:10px auto 0;display:block;transition:transform .2s}
+#bot{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;align-items:center;gap:10px;z-index:5}
+#txtrow{display:flex;gap:8px;width:calc(100% - 32px);max-width:480px}
+#txt{flex:1;background:var(--g);border:1px solid var(--l);border-radius:99px;color:#fff;padding:10px 16px;font:inherit;font-size:16px;outline:0;-webkit-user-select:text;user-select:text}
+#ring{width:78px;height:78px;border-radius:50%;border:2px solid var(--c);background:radial-gradient(circle at 35% 30%,rgba(157,239,255,.35),rgba(6,20,28,.8));box-shadow:0 0 30px rgba(157,239,255,.35);touch-action:none}
+#ring.rec{animation:pulse 1s infinite;background:radial-gradient(circle,#ff9d9d,#3a0a0a)}
+@keyframes pulse{50%{box-shadow:0 0 50px rgba(255,120,120,.8)}}
+#hint{font-size:11px;letter-spacing:.12em;opacity:.65}
+#menu,#set,#toast{position:fixed;z-index:20}
+#menu{inset:0;background:rgba(2,8,12,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;flex-direction:column;justify-content:center;gap:10px;padding:24px}
+#menu button,#set button.b{background:var(--g);border:1px solid var(--l);color:#e8fbff;border-radius:16px;padding:14px;font:inherit;font-size:16px;text-align:left}
+#set{inset:0;background:rgba(2,8,12,.92);display:none;flex-direction:column;justify-content:center;gap:10px;padding:24px}
+#set input{background:rgba(255,255,255,.06);border:1px solid var(--l);color:#fff;border-radius:12px;padding:12px;font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+#set small{opacity:.65;line-height:1.5}
+#toast{left:50%;transform:translateX(-50%);bottom:130px;background:#0b2230;border:1px solid var(--c);border-radius:14px;padding:10px 16px;font-size:14px;display:none;max-width:88%;text-align:center}
+#start{position:fixed;inset:0;z-index:30;background:linear-gradient(160deg,#f4f6f8,#aeb6bd 60%,#dfe3e6);color:#1b2630;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;text-align:center}
+#start h1{font-weight:200;font-size:64px;letter-spacing:.3em;margin:0 0 0 .3em}
+#start p{max-width:340px;font-size:14px;line-height:1.6;margin:0 0 10px;opacity:.8}
+#start .sub{letter-spacing:.3em;font-size:11px;opacity:.6}
+#start button{width:min(300px,100%);padding:16px;border-radius:99px;border:1px solid #1b2630;font:inherit;font-size:16px;background:#1b2630;color:#fff}
+#start button.o{background:transparent;color:#1b2630}
+</style></head>
+<body>
+<div id="bg"></div><video id="v" autoplay muted playsinline></video><div id="vig"></div><div id="lid"></div>
+<div id="top"><div class="pill" id="mname">IRIS</div><div style="display:flex;gap:8px"><button class="ib" id="bdemo" aria-label="Auto-Demo">▶</button><button class="ib" id="bcam" aria-label="Kamera">⟲</button><button class="ib" id="bset" aria-label="Einstellungen">⚙</button></div></div>
+<div id="card"><h3 id="ct"></h3><p id="cb"></p><div class="m" id="cm"></div><div id="cx"></div></div>
+<div id="bot"><div id="txtrow"><input id="txt" placeholder="Oder tippe deine Frage …" enterkeyhint="send"><button class="ib" id="send">➤</button></div><button id="ring" aria-label="Smart Ring"></button><div id="hint">Ring: tippen = Aktion · halten = Menü</div></div>
+<div id="menu"></div>
+<div id="set">
+<h3 style="font-weight:300;letter-spacing:.2em">GEMINI-ZUGANG</h3>
+<input id="key" type="password" placeholder="API-Key (AIza…)" autocomplete="off">
+<input id="model" placeholder="Modell, z. B. gemini-flash-latest">
+<button class="b" id="stest">Verbindung testen</button><button class="b" id="sdel">Key löschen</button><button class="b" id="ssave">Speichern & schließen</button>
+<small>Der Key bleibt nur in diesem Browser (localStorage) und geht nur an Google. Nur für persönliche Demos: Wer deinen Browser nutzt oder die Seite inspiziert, sieht ihn. Für Produktion braucht es ein Backend/Proxy. Kostenloser Key: aistudio.google.com/apikey</small>
+</div>
+<div id="toast"></div>
+<div id="start"><div class="sub">DURCH IRIS SEHEN</div><h1>IRIS</h1>
+<p>Erlebe, wie die KI-Linse deinen Blick erweitert. Das Kamerabild bleibt auf deinem Gerät und wird nur gesendet, wenn du IRIS aktiv etwas fragst.</p>
+<button id="scam">Kamera erlauben</button><button class="o" id="snocam">Ohne Kamera ansehen</button></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const SYS="Du bist IRIS, die KI einer Kontaktlinse. Antworte immer auf Deutsch, kurz, präzise, souverän und leicht charmant, maximal 2–3 Sätze. Wenn auf dem Bild oder im Audio etwas nicht erkennbar ist, sage das ehrlich statt zu raten.";
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const S={mode:0,stream:null,facing:"environment",hist:[],busy:false,rec:null,demo:null,facingTried:false,
+ nav:{t:0,d:120,go:false,h:null,sw:0},navT:[["Hörsaal 204",40],["Mensa",120],["Bibliothek",260],["Ausgang",310]],
+ trN:0,cardI:-1,cardT0:0,cardTm:null};
+const DEMO_TR=[["EN","Excuse me, where is the library?","Entschuldigung, wo ist die Bibliothek?"],["ES","¿Puedes ayudarme con esto?","Kannst du mir dabei helfen?"],["FR","La réunion commence à dix heures.","Das Treffen beginnt um zehn Uhr."],["IT","Piacere di conoscerti!","Schön, dich kennenzulernen!"]];
+const DEMO_AI=["Ich sehe einen hellen Raum mit Tisch und Stühlen. Soll ich etwas genauer erklären?","Das wirkt wie ein Hörsaal. Das Schild neben der Tür kann ich im Demo-Modus leider nicht lesen.","Im Demo-Modus antworte ich nur beispielhaft. Trag einen Gemini-Key ein, dann sehe ich wirklich mit."];
+const MODES=[{n:"Live-Assistent",id:"ai"},{n:"Wegbeschreibung",id:"nav"},{n:"Live-Übersetzung",id:"tr"},{n:"Schild lesen",id:"sign"},{n:"Merkzettel",id:"note"},{n:"Karteikarten",id:"cards"}];
+
+function toast(m,ms=3500){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(toast.i);toast.i=setTimeout(()=>t.style.display="none",ms)}
+function card(t,b,m,x){$("#ct").textContent=t||"";$("#cb").textContent=b||"";$("#cm").textContent=m||"";$("#cx").innerHTML=x||""}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="de-DE";const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.startsWith("de"));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function unlockSpeech(){try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}}
+function blink(fn){const l=$("#lid");l.classList.add("on");setTimeout(()=>{fn();setTimeout(()=>l.classList.remove("on"),60)},170)}
+
+/* ---------- Kamera ---------- */
+async function startCam(){
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Dieser Browser unterstützt keine Kamera. Nutze Safari/Chrome über https.");return false}
+ stopCam();
+ try{
+  S.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:S.facing},width:{ideal:1280},height:{ideal:720}},audio:false});
+  const v=$("#v");v.srcObject=S.stream;v.style.display="block";await v.play().catch(()=>{});return true;
+ }catch(e){
+  const n=e&&e.name;
+  toast(n==="NotAllowedError"?"Kamera blockiert. Erlaube sie in den Browser-Einstellungen für diese Seite und lade neu.":n==="NotFoundError"?"Keine Kamera gefunden. Ich starte ohne Kamera.":"Kamera konnte nicht gestartet werden ("+(n||"Fehler")+").",6000);
+  return false;
+ }
+}
+function stopCam(){if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}$("#v").style.display="none"}
+function frame(w=768){
+ const v=$("#v");if(!S.stream||!v.videoWidth)return null;
+ const r=w/v.videoWidth,c=document.createElement("canvas");c.width=w;c.height=Math.round(v.videoHeight*r);
+ c.getContext("2d").drawImage(v,0,0,c.width,c.height);return c.toDataURL("image/jpeg",.7);
+}
+
+/* ---------- Audio ---------- */
+let mr=null,chunks=[];
+function blobB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]);r.onerror=()=>rej(new Error("Lesefehler"));r.readAsDataURL(b)})}
+async function recStart(){
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast("Mikrofonaufnahme wird hier nicht unterstützt. Tippe stattdessen deine Frage ins Textfeld.",5000);return false}
+ try{
+  const st=await navigator.mediaDevices.getUserMedia({audio:true});
+  const mt=["audio/mp4","audio/webm;codecs=opus","audio/webm"].find(t=>MediaRecorder.isTypeSupported(t));
+  mr=new MediaRecorder(st,mt?{mimeType:mt}:{});chunks=[];
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mr.start();$("#ring").classList.add("rec");return true;
+ }catch(e){toast(e&&e.name==="NotAllowedError"?"Mikrofon blockiert. Erlaube es in den Browser-Einstellungen oder tippe deine Frage.":"Mikrofon nicht verfügbar.",6000);return false}
+}
+function recStop(){
+ return new Promise(res=>{
+  $("#ring").classList.remove("rec");
+  if(!mr)return res(null);const m=mr;mr=null;
+  m.onstop=async()=>{m.stream.getTracks().forEach(t=>t.stop());const type=(m.mimeType||"audio/mp4").split(";")[0];const b=new Blob(chunks,{type});if(b.size<800)return res(null);res({data:await blobB64(b),mime:type})};
+  try{m.stop()}catch(e){res(null)}
+ });
+}
+
+/* ---------- Gemini ---------- */
+function cfg(){return{key:LS.g("iris_key")||"",model:LS.g("iris_model")||"gemini-flash-latest"}}
+async function gem(contents,sys){
+ const {key,model}=cfg();
+ if(!key)throw new Error("NOKEY");
+ const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+  method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":key},
+  body:JSON.stringify({systemInstruction:{parts:[{text:sys||SYS}]},contents,generationConfig:{maxOutputTokens:900,temperature:.6}})});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok){const m=(j.error&&j.error.message)||("HTTP "+r.status);const e=new Error(r.status===400&&/API key/i.test(m)||r.status===403?"BADKEY":m);e.raw=m;throw e}
+ const p=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts;
+ const t=p?p.filter(x=>x.text&&!x.thought).map(x=>x.text).join(" ").trim():"";
+ if(!t)throw new Error("Keine Antwort erhalten (evtl. blockiert). Versuch es anders formuliert.");
+ return t;
+}
+function errMsg(e){
+ if(e.message==="NOKEY"){openSet();return"Bitte trage zuerst deinen Gemini-Key ein."}
+ if(e.message==="BADKEY")return"Der API-Key wird abgelehnt. Prüfe ihn in den Einstellungen.";
+ if(/Failed to fetch|NetworkError|Load failed/i.test(e.message))return"Keine Verbindung zu Google. Prüfe dein Internet.";
+ if(/not found|404/i.test(e.message))return"Modell nicht gefunden. Trage in den Einstellungen z. B. gemini-flash-latest ein.";
+ return e.message;
+}
+function part(b64,mime){return{inlineData:{mimeType:mime,data:b64}}}
+
+/* ---------- Modi ---------- */
+async function ask(userParts,sys,{keepHist=false,title="IRIS",say=true}={}){
+ if(S.busy)return null;S.busy=true;card(title,"Denke nach …");
+ try{
+  const contents=keepHist?[...S.hist,{role:"user",parts:userParts}]:[{role:"user",parts:userParts}];
+  const t=await gem(contents,sys);
+  if(keepHist){S.hist.push({role:"user",parts:userParts.filter(p=>p.text).length?userParts.filter(p=>p.text):[{text:"(gesprochene Frage)"}]},{role:"model",parts:[{text:t}]});S.hist=S.hist.slice(-12)}
+  card(title,t);if(say)speak(t);return t;
+ }catch(e){const m=errMsg(e);card("Hinweis",m);return null}
+ finally{S.busy=false}
+}
+function imgPart(){const f=frame();return f?[part(f.split(",")[1],"image/jpeg")]:[]}
+
+async function aiTap(text){
+ unlockSpeech();
+ if(!cfg().key&&!S.demo){const n=DEMO_AI[S.trN++%DEMO_AI.length];card("IRIS · Demo",n,"Mit eigenem Gemini-Key sieht und hört IRIS wirklich.");speak(n);return}
+ if(S.demo){const n=DEMO_AI[S.trN++%DEMO_AI.length];card("IRIS · Demo",n);return}
+ if(text){return ask([...imgPart(),{text:"Frage: "+text+(S.stream?" (Das Bild zeigt meinen aktuellen Blick.)":" (Keine Kamera aktiv.)")}],SYS,{keepHist:true})}
+ if(!S.rec){S.rec=await recStart();if(S.rec)card("IRIS hört zu …","Sprich jetzt. Tippe den Ring noch einmal zum Senden.");return}
+ S.rec=null;const a=await recStop();
+ if(!a){card("Hinweis","Ich habe nichts gehört. Versuch es nochmal oder tippe deine Frage.");return}
+ ask([...imgPart(),part(a.data,a.mime),{text:"Das Audio ist meine Frage an dich. Beantworte sie unter Einbezug des Bildes (falls vorhanden)."}],SYS,{keepHist:true});
+}
+
+function navRender(){
+ const n=S.nav,tg=S.navT[n.t];
+ const chips=S.navT.map((x,i)=>'<button class="chip'+(i===n.t?" on":"")+'" data-t="'+i+'">'+esc(x[0])+'</button>').join("");
+ const ang=n.h==null?tg[1]+Math.sin(n.sw)*12:tg[1]-n.h;
+ const svg='<svg id="arrow" viewBox="0 0 100 100" style="transform:rotate('+ang+'deg)"><path d="M50 8 L78 78 L50 62 L22 78 Z" fill="rgba(157,239,255,.18)" stroke="#9defff" stroke-width="2" stroke-linejoin="round"/></svg>';
+ card("AR-Navigation",n.go?(n.d>0?n.d+" m bis "+tg[0]:"Du bist da: "+tg[0]):"Ziel wählen, dann Ring tippen",n.h==null?"Kompass: aus (Demo-Richtung)":"Kompass aktiv",chips+svg);
+ document.querySelectorAll("#cx .chip").forEach(b=>b.onclick=()=>{n.t=+b.dataset.t;n.d=60+n.t*40;n.go=false;navRender()});
+}
+function onOri(e){const h=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h!=null){S.nav.h=h;if(MODES[S.mode].id==="nav"&&!S.busy)navRender()}}
+async function navTap(){
+ const n=S.nav;
+ if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==="function"&&!navTap.asked){navTap.asked=true;try{if(await DeviceOrientationEvent.requestPermission()==="granted")addEventListener("deviceorientation",onOri);else toast("Kompass nicht erlaubt. Ich nutze eine Demo-Richtung.")}catch(e){}}
+ else if(!navTap.asked){navTap.asked=true;addEventListener("deviceorientationabsolute",onOri);addEventListener("deviceorientation",onOri)}
+ if(!n.go){n.go=true}else if(n.d>0){n.d=Math.max(0,n.d-20)}else{n.t=(n.t+1)%S.navT.length;n.d=60+n.t*40;n.go=false}
+ if(n.go&&n.d===0)speak("Du bist angekommen.");
+ navRender();
+}
+
+async function trTap(){
+ unlockSpeech();
+ if(!cfg().key||S.demo){const d=DEMO_TR[S.trN++%DEMO_TR.length];card("Übersetzung · "+d[0]+" → DE",d[2],"„"+d[1]+"“ · Demo-Simulation");return}
+ if(!S.rec){S.rec=await recStart();if(S.rec)card("Übersetzung","Ich höre zu … Ring tippen zum Übersetzen.");return}
+ S.rec=null;const a=await recStop();if(!a){card("Hinweis","Nichts gehört.");return}
+ const t=await ask([part(a.data,a.mime),{text:"Erkenne die gesprochene Sprache und übersetze ins Deutsche. Antworte nur im Format: SPRACHE | Originaltext | Deutsche Übersetzung"}],"Du bist ein präziser Simultanübersetzer.",{title:"Übersetzung",say:false});
+ if(t){const p=t.split("|").map(s=>s.trim());if(p.length>=3)card("Übersetzung · "+p[0]+" → DE",p.slice(2).join(" | "),"„"+p[1]+"“")}
+}
+
+async function signTap(){
+ unlockSpeech();
+ if(S.demo||!cfg().key||!S.stream){const t="Bibliothek · Öffnungszeiten Mo–Fr 8–20 Uhr";card("Schild · Demo",t,S.stream?"Mit Gemini-Key lese ich echte Schilder.":"Ohne Kamera/Key: Beispieltext.");speak(t);return}
+ await ask([...imgPart(),{text:"Lies sichtbaren Text bzw. Schilder im Bild vor. Ist er nicht Deutsch, übersetze ihn ins Deutsche. Ist kein Text erkennbar, sag das."}],SYS,{title:"Schild"});
+}
+
+function notes(){try{return JSON.parse(LS.g("iris_notes")||"[]")}catch(e){return[]}}
+function notesRender(){
+ const n=notes().slice(0,3);
+ card("Merkzettel",n.length?"":"Noch keine Notizen. Ring tippen und sprechen bzw. tippen.","",n.map(x=>'<div style="margin-top:10px;font-size:15px">'+(x.img?'<img class="th" src="'+x.img+'">':"")+esc(x.t)+'</div>').join(""));
+}
+async function noteTap(text){
+ let txt=text,img=frame(240);
+ if(!txt){
+  if(cfg().key&&!S.demo){
+   if(!S.rec){S.rec=await recStart();if(S.rec)card("Merkzettel","Sprich deine Notiz … Ring tippen zum Speichern.");return}
+   S.rec=null;const a=await recStop();if(!a){card("Hinweis","Nichts gehört.");return}
+   try{txt=await gem([{role:"user",parts:[part(a.data,a.mime),{text:"Schreibe das Gesprochene wörtlich auf Deutsch auf, ohne Kommentar."}]}],"Du transkribierst.")}catch(e){card("Hinweis",errMsg(e));return}
+  }else{txt=S.demo?"Demo: Folien für Dienstag fertig machen":(window.prompt("Notiz eingeben:")||"")}
+ }
+ if(!txt)return;
+ const arr=[{t:txt,img:img||"",d:Date.now()},...notes()].slice(0,15);
+ try{localStorage.setItem("iris_notes",JSON.stringify(arr))}catch(e){toast("Speicher voll: Foto weggelassen.");arr[0].img="";LS.s("iris_notes",JSON.stringify(arr))}
+ notesRender();toast("Notiz gespeichert");
+}
+
+function cards(){try{const c=JSON.parse(LS.g("iris_cards")||"null");if(c&&c.length)return c}catch(e){}return["Begrüßung & Thema","Problem: Blick am Handy","Lösung: IRIS im Sichtfeld","Live-Demo","Fazit & Fragen"]}
+function cardRender(){
+ const c=cards(),i=Math.max(0,S.cardI),m=Math.floor((Date.now()-S.cardT0)/1000);
+ const tm=S.cardI<0?"00:00":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+ card("Karte "+(i+1)+" / "+c.length,S.cardI<0?"Ring tippen zum Start":c[i],"Timer "+tm,'<button class="chip" id="ced">✎ Karten bearbeiten</button>');
+ $("#ced").onclick=()=>{const v=window.prompt("Karten, getrennt mit | :",c.join(" | "));if(v){LS.s("iris_cards",JSON.stringify(v.split("|").map(s=>s.trim()).filter(Boolean)));S.cardI=-1;cardRender()}};
+}
+function cardTap(){const c=cards();if(S.cardI<0){S.cardT0=Date.now()}S.cardI=(S.cardI+1)%c.length;cardRender()}
+
+/* ---------- Moduswechsel ---------- */
+function stopAll(){if(mr){try{mr.stream.getTracks().forEach(t=>t.stop());mr.onstop=null;mr.stop()}catch(e){}mr=null}S.rec=null;$("#ring").classList.remove("rec");clearInterval(S.cardTm);speechSynthesis&&speechSynthesis.cancel()}
+function setMode(i){
+ blink(()=>{
+  stopAll();S.mode=i;const id=MODES[i].id;$("#mname").textContent=MODES[i].n;
+  $("#txtrow").style.display=(id==="ai")?"flex":"none";
+  if(id==="ai")card("IRIS",S.demo?"Demo läuft …":"Tippe auf den Ring und frag mich, was du siehst.");
+  if(id==="nav")navRender();
+  if(id==="tr")card("Live-Übersetzung","Ring tippen: sprechen (EN, ES, FR, IT → Deutsch).",cfg().key?"":"Ohne Key: Demo-Simulation");
+  if(id==="sign")card("Schild lesen","Richte die Kamera auf ein Schild und tippe den Ring.");
+  if(id==="note")notesRender();
+  if(id==="cards"){S.cardI=-1;cardRender();S.cardTm=setInterval(()=>{if(S.cardI>=0)cardRender()},1000)}
+ });
+}
+function tap(){
+ if(S.demo){stopDemo();return}
+ const id=MODES[S.mode].id;
+ ({ai:()=>aiTap(),nav:navTap,tr:trTap,sign:signTap,note:()=>noteTap(),cards:cardTap})[id]();
+}
+
+/* ---------- Ring: tippen / halten ---------- */
+(function(){
+ const r=$("#ring");let t=null,held=false;
+ r.addEventListener("pointerdown",e=>{held=false;t=setTimeout(()=>{held=true;if(navigator.vibrate)navigator.vibrate(30);openMenu()},550)});
+ const up=()=>{clearTimeout(t);if(!held&&t!==null)tap();t=null};
+ r.addEventListener("pointerup",up);
+ r.addEventListener("pointercancel",()=>{clearTimeout(t);t=null});
+ r.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+
+function openMenu(){
+ const m=$("#menu");
+ m.innerHTML=MODES.map((x,i)=>'<button data-i="'+i+'">'+(i+1)+' · '+x.n+'</button>').join("")+'<button data-a="demo">▶ Auto-Demo</button><button data-a="set">⚙ Gemini-Zugang</button><button data-a="x" style="text-align:center;opacity:.7">Schließen</button>';
+ m.style.display="flex";
+ m.querySelectorAll("button").forEach(b=>b.onclick=()=>{m.style.display="none";if(b.dataset.i!=null)setMode(+b.dataset.i);else if(b.dataset.a==="demo")startDemo();else if(b.dataset.a==="set")openSet()});
+}
+
+/* ---------- Auto-Demo ---------- */
+function startDemo(){
+ stopDemo(true);S.demo=true;S.trN=0;toast("Auto-Demo · tippe den Ring zum Beenden",3000);
+ const steps=[
+  ()=>{setMode(0);setTimeout(()=>card("IRIS · Demo","Das sieht nach einem hellen Hörsaal aus. Vorne steht eine Präsentation. Soll ich etwas erklären?"),400)},
+  ()=>{setMode(1);setTimeout(()=>{S.nav.go=true;S.nav.d=120;navRender()},400)},
+  ()=>{S.nav.d=60;navRender()},
+  ()=>{setMode(2);setTimeout(()=>{const d=DEMO_TR[0];card("Übersetzung · "+d[0]+" → DE",d[2],"„"+d[1]+"“")},400)},
+  ()=>{const d=DEMO_TR[2];card("Übersetzung · "+d[0]+" → DE",d[2],"„"+d[1]+"“")},
+  ()=>{setMode(3);setTimeout(()=>card("Schild · Demo","Bibliothek · Öffnungszeiten Mo–Fr 8–20 Uhr"),400)},
+  ()=>{setMode(5)},()=>{S.cardI=0;S.cardT0=Date.now();cardRender()},()=>{cardTap()}
+ ];
+ let i=0;const go=()=>{if(!S.demo)return;steps[i++]();if(i>=steps.length){S.demoT=setTimeout(()=>stopDemo(),4200);return}S.demoT=setTimeout(go,4200)};
+ go();
+}
+function stopDemo(quiet){clearTimeout(S.demoT);if(S.demo&&!quiet)toast("Demo beendet");S.demo=null}
+
+/* ---------- Einstellungen ---------- */
+function openSet(){const c=cfg();$("#key").value=c.key;$("#model").value=c.model;$("#set").style.display="flex"}
+$("#bset").onclick=openSet;
+$("#ssave").onclick=()=>{LS.s("iris_key",$("#key").value.trim());LS.s("iris_model",$("#model").value.trim()||"gemini-flash-latest");$("#set").style.display="none";toast("Gespeichert")};
+$("#sdel").onclick=()=>{try{localStorage.removeItem("iris_key")}catch(e){}$("#key").value="";toast("Key gelöscht")};
+$("#stest").onclick=async()=>{
+ LS.s("iris_key",$("#key").value.trim());LS.s("iris_model",$("#model").value.trim()||"gemini-flash-latest");
+ toast("Teste …");try{await gem([{role:"user",parts:[{text:"Antworte nur mit: ok"}]}]);toast("✓ Verbindung funktioniert")}catch(e){toast(errMsg(e),6000)}
+};
+$("#bcam").onclick=async()=>{S.facing=S.facing==="environment"?"user":"environment";if(S.stream)await startCam();else toast("Kamera ist aus.")};
+$("#bdemo").onclick=()=>S.demo?stopDemo():startDemo();
+$("#send").onclick=()=>{const v=$("#txt").value.trim();if(!v)return;$("#txt").value="";$("#txt").blur();aiTap(v)};
+$("#txt").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#send").click()}});
+
+/* ---------- Start ---------- */
+function enter(cam){$("#start").style.display="none";setMode(0);if(!cam)toast("Ohne Kamera: Hintergrund-Modus aktiv.");if(!cfg().key)setTimeout(()=>toast("Tipp: ⚙ → Gemini-Key eintragen für echtes Sehen & Sprechen.",5000),1800)}
+$("#scam").onclick=async()=>{unlockSpeech();const ok=await startCam();enter(ok)};
+$("#snocam").onclick=()=>{unlockSpeech();enter(false)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.stream&&!S.stream.active)startCam()});
+setInterval(()=>{if(MODES[S.mode].id==="nav"&&S.nav.go&&S.nav.h==null&&!S.busy){S.nav.sw+=.4;navRender()}},500);
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=()=>{};
+</script>
+</body></html>
