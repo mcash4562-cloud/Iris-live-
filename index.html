@@ -238,7 +238,7 @@ function cardRender(){
 function cardTap(){const c=cards();if(S.cardI<0){S.cardT0=Date.now()}S.cardI=(S.cardI+1)%c.length;cardRender()}
 
 /* ---------- Moduswechsel ---------- */
-function stopAll(){if(mr){try{mr.stream.getTracks().forEach(t=>t.stop());mr.onstop=null;mr.stop()}catch(e){}mr=null}S.rec=null;$("#ring").classList.remove("rec");clearInterval(S.cardTm);speechSynthesis&&speechSynthesis.cancel()}
+function stopAll(){if(mr){try{mr.stream.getTracks().forEach(t=>t.stop());mr.onstop=null;mr.stop()}catch(e){}mr=null}S.rec=null;$("#ring").classList.remove("rec");clearInterval(S.cardTm);try{window.speechSynthesis.cancel()}catch(e){}}
 function setMode(i){
  blink(()=>{
   stopAll();S.mode=i;const id=MODES[i].id;$("#mname").textContent=MODES[i].n;
